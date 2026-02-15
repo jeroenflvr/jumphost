@@ -1,0 +1,33 @@
+services:
+  jumphost:
+    image: ubuntu-jumphost:latest
+    container_name: jumphost
+    hostname: jumphost
+    restart: unless-stopped
+    
+    ports:
+      # Change to YOUR_VPN_IP:2222:22 in production
+      - "2222:22"
+      - "3390:3389"
+    
+    volumes:
+      # User home directory (persistent data)
+      #- ./data/home:/home/jumpuser
+      - jumpuser-home:/home/jumpuser
+      
+      # SSH authorized_keys - ADD YOUR PUBLIC KEY HERE
+      - ./authorized_keys:/home/jumpuser/.ssh/authorized_keys
+      
+      # X11 forwarding
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+    
+    # Required for X11
+    shm_size: '1gb'
+
+volumes:
+  jumpuser-home:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${PWD}/data/home
